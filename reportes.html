@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Facturación</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --success-color: #2ecc71;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 20px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+        }
+        
+        nav ul li a:hover, nav ul li a.active {
+            background-color: var(--secondary-color);
+        }
+        
+        .section {
+            display: none;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-details {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+        }
+        
+        .invoice-items {
+            margin-bottom: 20px;
+        }
+        
+        .invoice-totals {
+            text-align: right;
+            margin-top: 20px;
+        }
+        
+        .invoice-totals table {
+            width: 300px;
+            margin-left: auto;
+        }
+        
+        .invoice-totals td {
+            text-align: right;
+        }
+        
+        .invoice-totals .total {
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--primary-color);
+        }
+        
+        .alert {
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-danger {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .invoice-preview {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            background-color: white;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .invoice-preview-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .invoice-preview-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .invoice-preview-items {
+            margin-bottom: 30px;
+        }
+        
+        .invoice-preview-totals {
+            text-align: right;
+        }
+        
+        .print-btn {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .invoice-preview, .invoice-preview * {
+                visibility: visible;
+            }
+            .invoice-preview {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+            }
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">Sistema de Facturación</div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="nav-link active" data-section="dashboard">Dashboard</a></li>
+                    <li><a href="#" class="nav-link" data-section="clients">Clientes</a></li>
+                    <li><a href="#" class="nav-link" data-section="products">Productos</a></li>
+                    <li><a href="#" class="nav-link" data-section="invoices">Facturas</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Dashboard -->
+        <section id="dashboard" class="section active">
+            <h2>Dashboard</h2>
+            <div class="stats">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h3>Total Facturas</h3>
+                        <p id="total-invoices" style="font-size: 24px; font-weight: bold; color: var(--secondary-color);">0</p>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h3>Clientes Registrados</h3>
+                        <p id="total-clients" style="font-size: 24px; font-weight: bold; color: var(--success-color);">0</p>
+                    </div>
+                    <div style="background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);">
+                        <h3>Productos Disponibles</h3>
+                        <p id="total-products" style="font-size: 24px; font-weight: bold; color: var(--accent-color);">0</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px;">
+                <h3>Facturas Recientes</h3>
+                <table id="recent-invoices">
+                    <thead>
+                        <tr>
+                            <th>Nº Factura</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Las facturas recientes se cargarán aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        
+        <!-- Gestión de Clientes -->
+        <section id="clients" class="section">
+            <h2>Gestión de Clientes</h2>
+            <div id="client-alert" class="alert hidden"></div>
+            <form id="client-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="client-name">Nombre</label>
+                        <input type="text" id="client-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="client-email">Email</label>
+                        <input type="email" id="client-email" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="client-phone">Teléfono</label>
+                        <input type="text" id="client-phone">
+                    </div>
+                    <div class="form-group">
+                        <label for="client-address">Dirección</label>
+                        <input type="text" id="client-address">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="client-notes">Notas</label>
+                    <textarea id="client-notes" rows="3"></textarea>
+                </div>
+                <button type="submit" id="save-client">Guardar Cliente</button>
+                <button type="button" id="cancel-client" class="btn-danger" style="display: none;">Cancelar</button>
+            </form>
+            
+            <h3 style="margin-top: 30px;">Lista de Clientes</h3>
+            <table id="clients-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Email</th>
+                        <th>Teléfono</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los clientes se cargarán aquí -->
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Gestión de Productos -->
+        <section id="products" class="section">
+            <h2>Gestión de Productos</h2>
+            <div id="product-alert" class="alert hidden"></div>
+            <form id="product-form">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="product-name">Nombre del Producto</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-price">Precio</label>
+                        <input type="number" id="product-price" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label for="product-stock">Stock</label>
+                        <input type="number" id="product-stock" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-category">Categoría</label>
+                        <input type="text" id="product-category">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="product-description">Descripción</label>
+                    <textarea id="product-description" rows="3"></textarea>
+                </div>
+                <button type="submit" id="save-product">Guardar Producto</button>
+                <button type="button" id="cancel-product" class="btn-danger" style="display: none;">Cancelar</button>
+            </form>
+            
+            <h3 style="margin-top: 30px;">Lista de Productos</h3>
+            <table id="products-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Categoría</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los productos se cargarán aquí -->
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Gestión de Facturas -->
+        <section id="invoices" class="section">
+            <h2>Gestión de Facturas</h2>
+            <div id="invoice-alert" class="alert hidden"></div>
+            
+            <div style="margin-bottom: 20px;">
+                <button id="new-invoice" class="btn-success">Nueva Factura</button>
+            </div>
+            
+            <div id="invoice-form-container" style="display: none;">
+                <form id="invoice-form">
+                    <div class="invoice-header">
+                        <div class="form-group">
+                            <label for="invoice-number">Número de Factura</label>
+                            <input type="text" id="invoice-number" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label for="invoice-date">Fecha</label>
+                            <input type="date" id="invoice-date" required>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-details">
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="form-group">
+                                <label for="invoice-client">Cliente</label>
+                                <select id="invoice-client" required>
+                                    <option value="">Seleccionar cliente</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice-status">Estado</label>
+                                <select id="invoice-status" required>
+                                    <option value="pendiente">Pendiente</option>
+                                    <option value="pagada">Pagada</option>
+                                    <option value="cancelada">Cancelada</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-items">
+                        <h3>Artículos</h3>
+                        <table id="invoice-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Producto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unitario</th>
+                                    <th>Total</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Los items de la factura se añadirán aquí -->
+                            </tbody>
+                        </table>
+                        <div style="margin-top: 10px;">
+                            <button type="button" id="add-item" class="btn-success">Añadir Artículo</button>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-totals">
+                        <table>
+                            <tr>
+                                <td>Subtotal:</td>
+                                <td id="subtotal">$0.00</td>
+                            </tr>
+                            <tr>
+                                <td>IVA (16%):</td>
+                                <td id="tax">$0.00</td>
+                            </tr>
+                            <tr>
+                                <td class="total">Total:</td>
+                                <td class="total" id="total">$0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button type="submit" id="save-invoice">Guardar Factura</button>
+                        <button type="button" id="cancel-invoice" class="btn-danger">Cancelar</button>
+                        <button type="button" id="preview-invoice" class="btn-success" style="display: none;">Vista Previa</button>
+                    </div>
+                </form>
+            </div>
+            
+            <h3 style="margin-top: 30px;">Historial de Facturas</h3>
+            <table id="invoices-table">
+                <thead>
+                    <tr>
+                        <th>Nº Factura</th>
+                        <th>Cliente</th>
+                        <th>Fecha</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Las facturas se cargarán aquí -->
+                </tbody>
+            </table>
+        </section>
+        
+        <!-- Vista Previa de Factura -->
+        <div id="invoice-preview" class="section hidden">
+            <div class="invoice-preview">
+                <div class="invoice-preview-header">
+                    <h1>FACTURA</h1>
+                    <p id="preview-invoice-number">Nº: </p>
+                    <p id="preview-invoice-date">Fecha: </p>
+                </div>
+                
+                <div class="invoice-preview-details">
+                    <div>
+                        <h3>Datos del Emisor</h3>
+                        <p><strong>Empresa XYZ</strong></p>
+                        <p>Calle Principal 123</p>
+                        <p>Ciudad, País</p>
+                        <p>Tel: +123 456 7890</p>
+                        <p>Email: info@empresaxyz.com</p>
+                    </div>
+                    <div>
+                        <h3>Datos del Cliente</h3>
+                        <p id="preview-client-name"><strong></strong></p>
+                        <p id="preview-client-address"></p>
+                        <p id="preview-client-phone"></p>
+                        <p id="preview-client-email"></p>
+                    </div>
+                </div>
+                
+                <div class="invoice-preview-items">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Cantidad</th>
+                                <th>Precio Unitario</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="preview-items">
+                            <!-- Los items de la factura se cargarán aquí -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="invoice-preview-totals">
+                    <table>
+                        <tr>
+                            <td>Subtotal:</td>
+                            <td id="preview-subtotal">$0.00</td>
+                        </tr>
+                        <tr>
+                            <td>IVA (16%):</td>
+                            <td id="preview-tax">$0.00</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total:</strong></td>
+                            <td><strong id="preview-total">$0.00</strong></td>
+                        </tr>
+                    </table>
+                </div>
+                
+                <div class="print-btn">
+                    <button id="print-invoice" class="btn-success">Imprimir Factura</button>
+                    <button id="close-preview" class="btn-danger">Cerrar Vista Previa</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let clients = JSON.parse(localStorage.getItem('clients')) || [];
+        let products = JSON.parse(localStorage.getItem('products')) || [];
+        let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
+        let editingClientId = null;
+        let editingProductId = null;
+        let editingInvoiceId = null;
+        let invoiceItems = [];
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            setupEventListeners();
+            updateDashboard();
+            loadClientsTable();
+            loadProductsTable();
+            loadInvoicesTable();
+        });
+
+        function initializeApp() {
+            // Establecer fecha actual por defecto
+            document.getElementById('invoice-date').valueAsDate = new Date();
+            
+            // Generar número de factura
+            generateInvoiceNumber();
+            
+            // Cargar clientes en el select
+            loadClientSelect();
+        }
+
+        function setupEventListeners() {
+            // Navegación
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const sectionId = this.getAttribute('data-section');
+                    showSection(sectionId);
+                    
+                    // Actualizar navegación activa
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Formulario de clientes
+            document.getElementById('client-form').addEventListener('submit', saveClient);
+            document.getElementById('cancel-client').addEventListener('click', cancelClientEdit);
+            
+            // Formulario de productos
+            document.getElementById('product-form').addEventListener('submit', saveProduct);
+            document.getElementById('cancel-product').addEventListener('click', cancelProductEdit);
+            
+            // Formulario de facturas
+            document.getElementById('new-invoice').addEventListener('click', showInvoiceForm);
+            document.getElementById('invoice-form').addEventListener('submit', saveInvoice);
+            document.getElementById('cancel-invoice').addEventListener('click', cancelInvoice);
+            document.getElementById('add-item').addEventListener('click', addInvoiceItem);
+            document.getElementById('preview-invoice').addEventListener('click', showInvoicePreview);
+            
+            // Vista previa de factura
+            document.getElementById('print-invoice').addEventListener('click', printInvoice);
+            document.getElementById('close-preview').addEventListener('click', closeInvoicePreview);
+        }
+
+        function showSection(sectionId) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Mostrar la sección seleccionada
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        // ========== GESTIÓN DE CLIENTES ==========
+        function saveClient(e) {
+            e.preventDefault();
+            
+            const client = {
+                id: editingClientId || Date.now().toString(),
+                name: document.getElementById('client-name').value,
+                email: document.getElementById('client-email').value,
+                phone: document.getElementById('client-phone').value,
+                address: document.getElementById('client-address').value,
+                notes: document.getElementById('client-notes').value
+            };
+            
+            if (editingClientId) {
+                // Actualizar cliente existente
+                const index = clients.findIndex(c => c.id === editingClientId);
+                if (index !== -1) {
+                    clients[index] = client;
+                    showAlert('Cliente actualizado correctamente', 'success', 'client-alert');
+                }
+            } else {
+                // Añadir nuevo cliente
+                clients.push(client);
+                showAlert('Cliente guardado correctamente', 'success', 'client-alert');
+            }
+            
+            // Guardar en localStorage
+            localStorage.setItem('clients', JSON.stringify(clients));
+            
+            // Resetear formulario y actualizar tabla
+            resetClientForm();
+            loadClientsTable();
+            loadClientSelect();
+            updateDashboard();
+        }
+
+        function editClient(id) {
+            const client = clients.find(c => c.id === id);
+            if (client) {
+                document.getElementById('client-name').value = client.name;
+                document.getElementById('client-email').value = client.email;
+                document.getElementById('client-phone').value = client.phone;
+                document.getElementById('client-address').value = client.address;
+                document.getElementById('client-notes').value = client.notes;
+                
+                editingClientId = id;
+                document.getElementById('cancel-client').style.display = 'inline-block';
+            }
+        }
+
+        function deleteClient(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este cliente?')) {
+                clients = clients.filter(c => c.id !== id);
+                localStorage.setItem('clients', JSON.stringify(clients));
+                loadClientsTable();
+                loadClientSelect();
+                updateDashboard();
+                showAlert('Cliente eliminado correctamente', 'success', 'client-alert');
+            }
+        }
+
+        function cancelClientEdit() {
+            resetClientForm();
+        }
+
+        function resetClientForm() {
+            document.getElementById('client-form').reset();
+            editingClientId = null;
+            document.getElementById('cancel-client').style.display = 'none';
+        }
+
+        function loadClientsTable() {
+            const tbody = document.getElementById('clients-table').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            clients.forEach(client => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${client.id}</td>
+                    <td>${client.name}</td>
+                    <td>${client.email}</td>
+                    <td>${client.phone || '-'}</td>
+                    <td class="actions">
+                        <button onclick="editClient('${client.id}')">Editar</button>
+                        <button onclick="deleteClient('${client.id}')" class="btn-danger">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ========== GESTIÓN DE PRODUCTOS ==========
+        function saveProduct(e) {
+            e.preventDefault();
+            
+            const product = {
+                id: editingProductId || Date.now().toString(),
+                name: document.getElementById('product-name').value,
+                price: parseFloat(document.getElementById('product-price').value),
+                stock: parseInt(document.getElementById('product-stock').value),
+                category: document.getElementById('product-category').value,
+                description: document.getElementById('product-description').value
+            };
+            
+            if (editingProductId) {
+                // Actualizar producto existente
+                const index = products.findIndex(p => p.id === editingProductId);
+                if (index !== -1) {
+                    products[index] = product;
+                    showAlert('Producto actualizado correctamente', 'success', 'product-alert');
+                }
+            } else {
+                // Añadir nuevo producto
+                products.push(product);
+                showAlert('Producto guardado correctamente', 'success', 'product-alert');
+            }
+            
+            // Guardar en localStorage
+            localStorage.setItem('products', JSON.stringify(products));
+            
+            // Resetear formulario y actualizar tabla
+            resetProductForm();
+            loadProductsTable();
+            updateDashboard();
+        }
+
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (product) {
+                document.getElementById('product-name').value = product.name;
+                document.getElementById('product-price').value = product.price;
+                document.getElementById('product-stock').value = product.stock;
+                document.getElementById('product-category').value = product.category;
+                document.getElementById('product-description').value = product.description;
+                
+                editingProductId = id;
+                document.getElementById('cancel-product').style.display = 'inline-block';
+            }
+        }
+
+        function deleteProduct(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('products', JSON.stringify(products));
+                loadProductsTable();
+                updateDashboard();
+                showAlert('Producto eliminado correctamente', 'success', 'product-alert');
+            }
+        }
+
+        function cancelProductEdit() {
+            resetProductForm();
+        }
+
+        function resetProductForm() {
+            document.getElementById('product-form').reset();
+            editingProductId = null;
+            document.getElementById('cancel-product').style.display = 'none';
+        }
+
+        function loadProductsTable() {
+            const tbody = document.getElementById('products-table').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product.id}</td>
+                    <td>${product.name}</td>
+                    <td>$${product.price.toFixed(2)}</td>
+                    <td>${product.stock}</td>
+                    <td>${product.category || '-'}</td>
+                    <td class="actions">
+                        <button onclick="editProduct('${product.id}')">Editar</button>
+                        <button onclick="deleteProduct('${product.id}')" class="btn-danger">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // ========== GESTIÓN DE FACTURAS ==========
+        function showInvoiceForm() {
+            document.getElementById('invoice-form-container').style.display = 'block';
+            document.getElementById('new-invoice').style.display = 'none';
+            resetInvoiceForm();
+        }
+
+        function saveInvoice(e) {
+            e.preventDefault();
+            
+            const invoice = {
+                id: editingInvoiceId || Date.now().toString(),
+                number: document.getElementById('invoice-number').value,
+                date: document.getElementById('invoice-date').value,
+                clientId: document.getElementById('invoice-client').value,
+                status: document.getElementById('invoice-status').value,
+                items: [...invoiceItems],
+                subtotal: calculateSubtotal(),
+                tax: calculateTax(),
+                total: calculateTotal()
+            };
+            
+            if (editingInvoiceId) {
+                // Actualizar factura existente
+                const index = invoices.findIndex(i => i.id === editingInvoiceId);
+                if (index !== -1) {
+                    invoices[index] = invoice;
+                    showAlert('Factura actualizada correctamente', 'success', 'invoice-alert');
+                }
+            } else {
+                // Añadir nueva factura
+                invoices.push(invoice);
+                showAlert('Factura guardada correctamente', 'success', 'invoice-alert');
+            }
+            
+            // Guardar en localStorage
+            localStorage.setItem('invoices', JSON.stringify(invoices));
+            
+            // Resetear formulario y actualizar tabla
+            resetInvoiceForm();
+            loadInvoicesTable();
+            updateDashboard();
+            
+            // Mostrar botón de vista previa
+            document.getElementById('preview-invoice').style.display = 'inline-block';
+        }
+
+        function cancelInvoice() {
+            document.getElementById('invoice-form-container').style.display = 'none';
+            document.getElementById('new-invoice').style.display = 'inline-block';
+            resetInvoiceForm();
+        }
+
+        function resetInvoiceForm() {
+            document.getElementById('invoice-form').reset();
+            document.getElementById('invoice-date').valueAsDate = new Date();
+            generateInvoiceNumber();
+            invoiceItems = [];
+            updateInvoiceItemsTable();
+            updateInvoiceTotals();
+            editingInvoiceId = null;
+            document.getElementById('preview-invoice').style.display = 'none';
+        }
+
+        function generateInvoiceNumber() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const count = invoices.filter(i => {
+                const invoiceDate = new Date(i.date);
+                return invoiceDate.getFullYear() === year && 
+                       (invoiceDate.getMonth() + 1) === now.getMonth() + 1;
+            }).length + 1;
+            
+            document.getElementById('invoice-number').value = `FACT-${year}${month}-${String(count).padStart(3, '0')}`;
+        }
+
+        function addInvoiceItem() {
+            // Crear un item vacío
+            const item = {
+                id: Date.now().toString(),
+                productId: '',
+                quantity: 1,
+                price: 0,
+                total: 0
+            };
+            
+            invoiceItems.push(item);
+            updateInvoiceItemsTable();
+        }
+
+        function updateInvoiceItem(id, field, value) {
+            const item = invoiceItems.find(i => i.id === id);
+            if (item) {
+                item[field] = field === 'quantity' || field === 'price' ? parseFloat(value) : value;
+                
+                // Si cambia el producto, actualizar el precio
+                if (field === 'productId' && value) {
+                    const product = products.find(p => p.id === value);
+                    if (product) {
+                        item.price = product.price;
+                        item.total = item.quantity * product.price;
+                    }
+                } else if (field === 'quantity' || field === 'price') {
+                    item.total = item.quantity * item.price;
+                }
+                
+                updateInvoiceItemsTable();
+                updateInvoiceTotals();
+            }
+        }
+
+        function removeInvoiceItem(id) {
+            invoiceItems = invoiceItems.filter(i => i.id !== id);
+            updateInvoiceItemsTable();
+            updateInvoiceTotals();
+        }
+
+        function updateInvoiceItemsTable() {
+            const tbody = document.getElementById('invoice-items-table').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            invoiceItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <select onchange="updateInvoiceItem('${item.id}', 'productId', this.value)">
+                            <option value="">Seleccionar producto</option>
+                            ${products.map(p => `
+                                <option value="${p.id}" ${item.productId === p.id ? 'selected' : ''}>
+                                    ${p.name} - $${p.price.toFixed(2)}
+                                </option>
+                            `).join('')}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="number" min="1" value="${item.quantity}" 
+                               onchange="updateInvoiceItem('${item.id}', 'quantity', this.value)">
+                    </td>
+                    <td>
+                        <input type="number" step="0.01" min="0" value="${item.price}" 
+                               onchange="updateInvoiceItem('${item.id}', 'price', this.value)">
+                    </td>
+                    <td>$${item.total.toFixed(2)}</td>
+                    <td>
+                        <button type="button" onclick="removeInvoiceItem('${item.id}')" class="btn-danger">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function calculateSubtotal() {
+            return invoiceItems.reduce((sum, item) => sum + item.total, 0);
+        }
+
+        function calculateTax() {
+            return calculateSubtotal() * 0.16; // 16% IVA
+        }
+
+        function calculateTotal() {
+            return calculateSubtotal() + calculateTax();
+        }
+
+        function updateInvoiceTotals() {
+            const subtotal = calculateSubtotal();
+            const tax = calculateTax();
+            const total = calculateTotal();
+            
+            document.getElementById('subtotal').textContent = `$${subtotal.toFixed(2)}`;
+            document.getElementById('tax').textContent = `$${tax.toFixed(2)}`;
+            document.getElementById('total').textContent = `$${total.toFixed(2)}`;
+        }
+
+        function loadClientSelect() {
+            const select = document.getElementById('invoice-client');
+            select.innerHTML = '<option value="">Seleccionar cliente</option>';
+            
+            clients.forEach(client => {
+                const option = document.createElement('option');
+                option.value = client.id;
+                option.textContent = client.name;
+                select.appendChild(option);
+            });
+        }
+
+        function loadInvoicesTable() {
+            const tbody = document.getElementById('invoices-table').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            invoices.forEach(invoice => {
+                const client = clients.find(c => c.id === invoice.clientId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${invoice.number}</td>
+                    <td>${client ? client.name : 'Cliente no encontrado'}</td>
+                    <td>${formatDate(invoice.date)}</td>
+                    <td>$${invoice.total.toFixed(2)}</td>
+                    <td>
+                        <span class="status-${invoice.status}">${invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</span>
+                    </td>
+                    <td class="actions">
+                        <button onclick="viewInvoice('${invoice.id}')">Ver</button>
+                        <button onclick="editInvoice('${invoice.id}')">Editar</button>
+                        <button onclick="deleteInvoice('${invoice.id}')" class="btn-danger">Eliminar</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewInvoice(id) {
+            const invoice = invoices.find(i => i.id === id);
+            if (invoice) {
+                // Preparar datos para la vista previa
+                const client = clients.find(c => c.id === invoice.clientId);
+                
+                document.getElementById('preview-invoice-number').textContent = `Nº: ${invoice.number}`;
+                document.getElementById('preview-invoice-date').textContent = `Fecha: ${formatDate(invoice.date)}`;
+                
+                if (client) {
+                    document.getElementById('preview-client-name').innerHTML = `<strong>${client.name}</strong>`;
+                    document.getElementById('preview-client-address').textContent = client.address || '';
+                    document.getElementById('preview-client-phone').textContent = client.phone || '';
+                    document.getElementById('preview-client-email').textContent = client.email || '';
+                }
+                
+                // Cargar items
+                const tbody = document.getElementById('preview-items');
+                tbody.innerHTML = '';
+                
+                invoice.items.forEach(item => {
+                    const product = products.find(p => p.id === item.productId);
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${product ? product.name : 'Producto no encontrado'}</td>
+                        <td>${item.quantity}</td>
+                        <td>$${item.price.toFixed(2)}</td>
+                        <td>$${item.total.toFixed(2)}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+                
+                // Actualizar totales
+                document.getElementById('preview-subtotal').textContent = `$${invoice.subtotal.toFixed(2)}`;
+                document.getElementById('preview-tax').textContent = `$${invoice.tax.toFixed(2)}`;
+                document.getElementById('preview-total').textContent = `$${invoice.total.toFixed(2)}`;
+                
+                // Mostrar vista previa
+                document.getElementById('invoice-preview').classList.remove('hidden');
+                document.getElementById('invoice-preview').classList.add('active');
+            }
+        }
+
+        function editInvoice(id) {
+            const invoice = invoices.find(i => i.id === id);
+            if (invoice) {
+                // Mostrar formulario de factura
+                document.getElementById('invoice-form-container').style.display = 'block';
+                document.getElementById('new-invoice').style.display = 'none';
+                
+                // Llenar formulario con datos de la factura
+                document.getElementById('invoice-number').value = invoice.number;
+                document.getElementById('invoice-date').value = invoice.date;
+                document.getElementById('invoice-client').value = invoice.clientId;
+                document.getElementById('invoice-status').value = invoice.status;
+                
+                // Cargar items
+                invoiceItems = [...invoice.items];
+                updateInvoiceItemsTable();
+                updateInvoiceTotals();
+                
+                editingInvoiceId = id;
+                document.getElementById('preview-invoice').style.display = 'inline-block';
+            }
+        }
+
+        function deleteInvoice(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar esta factura?')) {
+                invoices = invoices.filter(i => i.id !== id);
+                localStorage.setItem('invoices', JSON.stringify(invoices));
+                loadInvoicesTable();
+                updateDashboard();
+                showAlert('Factura eliminada correctamente', 'success', 'invoice-alert');
+            }
+        }
+
+        function showInvoicePreview() {
+            const invoice = {
+                number: document.getElementById('invoice-number').value,
+                date: document.getElementById('invoice-date').value,
+                clientId: document.getElementById('invoice-client').value,
+                items: [...invoiceItems],
+                subtotal: calculateSubtotal(),
+                tax: calculateTax(),
+                total: calculateTotal()
+            };
+            
+            const client = clients.find(c => c.id === invoice.clientId);
+            
+            document.getElementById('preview-invoice-number').textContent = `Nº: ${invoice.number}`;
+            document.getElementById('preview-invoice-date').textContent = `Fecha: ${formatDate(invoice.date)}`;
+            
+            if (client) {
+                document.getElementById('preview-client-name').innerHTML = `<strong>${client.name}</strong>`;
+                document.getElementById('preview-client-address').textContent = client.address || '';
+                document.getElementById('preview-client-phone').textContent = client.phone || '';
+                document.getElementById('preview-client-email').textContent = client.email || '';
+            }
+            
+            // Cargar items
+            const tbody = document.getElementById('preview-items');
+            tbody.innerHTML = '';
+            
+            invoice.items.forEach(item => {
+                const product = products.find(p => p.id === item.productId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${product ? product.name : 'Producto no encontrado'}</td>
+                    <td>${item.quantity}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td>$${item.total.toFixed(2)}</td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Actualizar totales
+            document.getElementById('preview-subtotal').textContent = `$${invoice.subtotal.toFixed(2)}`;
+            document.getElementById('preview-tax').textContent = `$${invoice.tax.toFixed(2)}`;
+            document.getElementById('preview-total').textContent = `$${invoice.total.toFixed(2)}`;
+            
+            // Mostrar vista previa
+            document.getElementById('invoice-preview').classList.remove('hidden');
+            document.getElementById('invoice-preview').classList.add('active');
+        }
+
+        function closeInvoicePreview() {
+            document.getElementById('invoice-preview').classList.add('hidden');
+            document.getElementById('invoice-preview').classList.remove('active');
+        }
+
+        function printInvoice() {
+            window.print();
+        }
+
+        // ========== FUNCIONES AUXILIARES ==========
+        function updateDashboard() {
+            document.getElementById('total-invoices').textContent = invoices.length;
+            document.getElementById('total-clients').textContent = clients.length;
+            document.getElementById('total-products').textContent = products.length;
+            
+            // Cargar facturas recientes
+            const tbody = document.getElementById('recent-invoices').querySelector('tbody');
+            tbody.innerHTML = '';
+            
+            const recentInvoices = invoices.slice(-5).reverse();
+            
+            recentInvoices.forEach(invoice => {
+                const client = clients.find(c => c.id === invoice.clientId);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${invoice.number}</td>
+                    <td>${client ? client.name : 'Cliente no encontrado'}</td>
+                    <td>${formatDate(invoice.date)}</td>
+                    <td>$${invoice.total.toFixed(2)}</td>
+                    <td>
+                        <span class="status-${invoice.status}">${invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}</span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+            return new Date(dateString).toLocaleDateString('es-ES', options);
+        }
+
+        function showAlert(message, type, containerId) {
+            const alert = document.getElementById(containerId);
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.classList.remove('hidden');
+            
+            setTimeout(() => {
+                alert.classList.add('hidden');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
